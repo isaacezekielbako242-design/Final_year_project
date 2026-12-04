@@ -30,13 +30,15 @@ VALID_MODULES = {"sqli", "xss", "csrf", "bac", "misconfig"}
 
 
 def _job_public(job, include_result=True):
-    data = {k: job[k] for k in ("id", "status", "percent", "stage", "message", "target", "created", "error")}
-    data["log"] = job["log"][-12:]
+    data = {k: job[k] for k in ("id", "status", "percent", "stage", "message", "target", "created", "error",
+                                "modules")}
+    data["log"] = job["log"][-40:]
+    data["live"] = dict(job["live"])
     if include_result and job.get("result"):
         r = job["result"]
         data["result"] = {k: r[k] for k in ("scan_id", "target", "started_at", "finished_at", "duration_seconds",
                                             "summary", "findings", "notes", "sessions", "crawl", "requests_sent",
-                                            "limitations", "modules")}
+                                            "limitations", "modules", "discovered", "configuration")}
     return data
 
 
@@ -51,7 +53,9 @@ def _run_job(job_id, cfg):
             del job["log"][:-200]
 
     try:
-        result = ScanEngine(cfg, progress=progress).run()
+        engine = ScanEngine(cfg, progress=progress)
+        job["live"] = engine.live  # same dict object, updated by the engine as it runs
+        result = engine.run()
         result["report_html"] = save_report(result)
         result["report_json"] = export_json(result)
         job["result"] = result
@@ -70,7 +74,7 @@ def _run_job(job_id, cfg):
 
 @app.route("/")
 def dashboard():
-    return render_template("index.html", disclaimer=DISCLAIMER, default_target=config.DEFAULT_TARGET_URL,
+    return render_template("index.html", default_target=config.DEFAULT_TARGET_URL,
                            patched_target=config.PATCHED_TARGET_URL, max_pages=config.MAX_PAGES,
                            delay=config.REQUEST_DELAY)
 
@@ -115,15 +119,17 @@ def start_scan():
     with JOBS_LOCK:
         JOBS[job_id] = {"id": job_id, "status": "running", "percent": 0, "stage": "Starting", "message": "",
                         "target": target, "created": datetime.now().isoformat(timespec="seconds"),
-                        "error": None, "log": [], "result": None}
+                        "error": None, "log": [], "result": None, "modules": modules,
+                        "live": {"requests": 0, "pages": 0, "forms": 0, "parameters": 0, "findings": 0}}
     threading.Thread(target=_run_job, args=(job_id, cfg), daemon=True).start()
     return jsonify(job_id=job_id), 202
 
 
 @app.get("/api/scans")
 def list_scans():
-    return jsonify([_job_public(j, include_result=False) | {"total": (j["result"] or {}).get("summary", {}).get("total")}
-                    for j in JOBS.values()])
+    jobs = sorted(JOBS.values(), key=lambda j: j["created"], reverse=True)
+    return jsonify([_job_public(j, include_result=False) | {"summary": (j["result"] or {}).get("summary")}
+                    for j in jobs])
 
 
 @app.get("/api/scans/<job_id>")

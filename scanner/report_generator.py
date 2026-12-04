@@ -1,6 +1,7 @@
 """HTML security report generation (Jinja2)."""
 
 import os
+from urllib.parse import urlparse
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
@@ -19,6 +20,7 @@ CATEGORY_INFO = {
 }
 
 _env = Environment(loader=FileSystemLoader(TEMPLATE_DIR), autoescape=select_autoescape(["html"]))
+_env.filters["path"] = lambda url: urlparse(url).path or "/"
 
 
 def render_report(result, evaluation=None):

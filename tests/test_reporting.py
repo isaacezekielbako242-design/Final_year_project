@@ -36,7 +36,7 @@ def test_passwords_are_redacted_from_evidence():
 def test_html_report_contains_findings(vulnerable_scan):
     html = render_report(vulnerable_scan)
     assert vulnerable_scan["target"] in html
-    assert "Total vulnerabilities" in html and "Remediation" in html
+    assert "Security score" in html and "Remediation" in html
     for f in vulnerable_scan["findings"]:
         assert f["finding_id"] in html
     # Payloads in evidence are escaped - the report itself must not be injectable.

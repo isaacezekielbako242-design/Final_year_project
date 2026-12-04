@@ -1,157 +1,373 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EduVulnScanner – Web Vulnerability Scanner</title>
+  <title>EduVulnScanner</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body>
-<header class="topbar">
-  <div class="container">
-    <div class="brand">
-      <span class="logo" aria-hidden="true">🛡️</span>
-      <div>
-        <h1>EduVulnScanner</h1>
-        <p>Automated vulnerability testing for e-commerce websites: SQL injection, XSS, CSRF, broken access control and security misconfiguration.</p>
-      </div>
+<!-- Icon sprite -->
+<svg width="0" height="0" class="sprite" aria-hidden="true">
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/></symbol>
+  <symbol id="i-check-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8L7 4Z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h0"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <a class="brand" href="#/new">
+      <span class="brand-mark"><svg><use href="#i-shield"/></svg></span>
+      <span class="brand-name">EduVulnScanner</span>
+    </a>
+    <a class="btn btn-primary btn-block" href="#/new" id="nav-new">
+      <svg class="ic"><use href="#i-plus"/></svg> New scan
+    </a>
+    <div class="side-section">
+      <div class="side-title">Recent scans</div>
+      <ul class="history" id="history"></ul>
+      <p class="history-empty" id="history-empty">No scans yet</p>
     </div>
-  </div>
-</header>
+    <div class="side-foot">
+      <button class="icon-btn" id="theme-toggle" type="button" title="Toggle theme" aria-label="Toggle theme">
+        <svg class="ic theme-dark"><use href="#i-sun"/></svg>
+        <svg class="ic theme-light"><use href="#i-moon"/></svg>
+      </button>
+      <span class="version">v1.0</span>
+    </div>
+  </aside>
 
-<main class="container">
-  <div class="notice" role="note"><strong>Authorised testing only.</strong> {{ disclaimer }}</div>
+  <main class="main">
+    <!-- ===================== NEW SCAN ===================== -->
+    <section class="view" id="view-new">
+      <header class="page-head">
+        <h1>New scan</h1>
+      </header>
 
-  <section class="panel" id="config-panel">
-    <h2>1 · Configure scan</h2>
-    <form id="scan-form" novalidate>
-      <div class="field">
-        <label for="target_url">Target URL</label>
-        <div class="row">
-          <input id="target_url" name="target_url" type="url" required value="{{ default_target }}" placeholder="http://127.0.0.1:5001/">
+      <form id="scan-form" class="new-grid" novalidate>
+        <div class="stack">
+          <!-- Target -->
+          <div class="card">
+            <div class="card-head"><svg class="ic"><use href="#i-target"/></svg><h2>Target</h2></div>
+            <div class="input-icon big">
+              <svg class="ic"><use href="#i-globe"/></svg>
+              <input id="target_url" name="target_url" type="url" required value="{{ default_target }}"
+                     placeholder="https://shop.example.com" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="presets" role="group" aria-label="Target presets">
+              <button type="button" class="preset" data-target="{{ default_target }}" data-version="vulnerable">
+                <span class="dot dot-high"></span>ShopLab · Vulnerable <code>:5001</code>
+              </button>
+              <button type="button" class="preset" data-target="{{ patched_target }}" data-version="patched">
+                <span class="dot dot-ok"></span>ShopLab · Patched <code>:5002</code>
+              </button>
+            </div>
+          </div>
+
+          <!-- Accounts -->
+          <div class="card">
+            <div class="card-head">
+              <svg class="ic"><use href="#i-user"/></svg><h2>Test accounts</h2>
+              <button type="button" class="btn btn-ghost btn-sm push" id="fill-demo">Use demo accounts</button>
+            </div>
+            <div class="accounts">
+              <div class="account">
+                <div class="account-label"><span class="avatar">A</span>Account A</div>
+                <input name="user1_username" placeholder="Username" autocomplete="off">
+                <input name="user1_password" type="password" placeholder="Password" autocomplete="new-password">
+              </div>
+              <div class="account">
+                <div class="account-label"><span class="avatar avatar-b">B</span>Account B</div>
+                <input name="user2_username" placeholder="Username" autocomplete="off">
+                <input name="user2_password" type="password" placeholder="Password" autocomplete="new-password">
+              </div>
+            </div>
+            <p class="fine">Account B is required for access-control testing.</p>
+          </div>
+
+          <!-- Modules -->
+          <div class="card">
+            <div class="card-head"><svg class="ic"><use href="#i-layers"/></svg><h2>Detection modules</h2>
+              <span class="push muted" id="module-count">5 of 5</span></div>
+            <div class="modules">
+              <label class="module">
+                <input type="checkbox" name="modules" value="sqli" checked>
+                <span class="module-body"><span class="module-ic"><svg><use href="#i-db"/></svg></span>
+                  <span><strong>SQL Injection</strong><small>Error &amp; Boolean-based</small></span></span>
+              </label>
+              <label class="module">
+                <input type="checkbox" name="modules" value="xss" checked>
+                <span class="module-body"><span class="module-ic"><svg><use href="#i-code"/></svg></span>
+                  <span><strong>Cross-Site Scripting</strong><small>Reflected input</small></span></span>
+              </label>
+              <label class="module">
+                <input type="checkbox" name="modules" value="csrf" checked>
+                <span class="module-body"><span class="module-ic"><svg><use href="#i-swap"/></svg></span>
+                  <span><strong>CSRF</strong><small>Token validation</small></span></span>
+              </label>
+              <label class="module">
+                <input type="checkbox" name="modules" value="bac" checked>
+                <span class="module-body"><span class="module-ic"><svg><use href="#i-lock"/></svg></span>
+                  <span><strong>Broken Access Control</strong><small>Cross-account access</small></span></span>
+              </label>
+              <label class="module">
+                <input type="checkbox" name="modules" value="misconfig" checked>
+                <span class="module-body"><span class="module-ic"><svg><use href="#i-sliders"/></svg></span>
+                  <span><strong>Misconfiguration</strong><small>Headers, cookies, errors</small></span></span>
+              </label>
+            </div>
+          </div>
+
+          <details class="card advanced">
+            <summary><svg class="ic"><use href="#i-sliders"/></svg><h2>Advanced</h2><svg class="ic chev"><use href="#i-chevron"/></svg></summary>
+            <div class="adv-grid">
+              <label>Login URL<input name="login_url" placeholder="Auto-detect"></label>
+              <label>Max pages<input name="max_pages" type="number" min="1" max="500" value="{{ max_pages }}"></label>
+              <label>Request delay (s)<input name="delay" type="number" min="0" max="5" step="0.01" value="{{ delay }}"></label>
+            </div>
+          </details>
         </div>
-        <div class="quick">
-          Quick select:
-          <button type="button" class="link-btn" data-target="{{ default_target }}" data-version="vulnerable">Vulnerable testbed</button>
-          <button type="button" class="link-btn" data-target="{{ patched_target }}" data-version="patched">Patched testbed</button>
+
+        <!-- Launch panel -->
+        <aside class="launch">
+          <div class="card launch-card">
+            <h2>Scan summary</h2>
+            <dl class="summary-list">
+              <div><dt>Target</dt><dd id="sum-target" class="mono">—</dd></div>
+              <div><dt>Accounts</dt><dd id="sum-accounts">None</dd></div>
+              <div><dt>Modules</dt><dd id="sum-modules">5</dd></div>
+              <div><dt>Crawl limit</dt><dd id="sum-pages">{{ max_pages }} pages</dd></div>
+            </dl>
+            <label class="authz">
+              <input type="checkbox" id="authorized">
+              <span class="switch" aria-hidden="true"></span>
+              <span>I am authorised to test this target</span>
+            </label>
+            <button type="submit" id="start-btn" class="btn btn-primary btn-lg btn-block" disabled>
+              <svg class="ic"><use href="#i-play"/></svg> Start scan
+            </button>
+            <p class="form-error" id="form-error" role="alert"></p>
+          </div>
+        </aside>
+      </form>
+    </section>
+
+    <!-- ===================== RUNNING ===================== -->
+    <section class="view hidden" id="view-scan">
+      <header class="page-head">
+        <div>
+          <span class="eyebrow"><span class="pulse"></span><span id="run-status">Scanning</span></span>
+          <h1 class="mono target-title" id="run-target"></h1>
         </div>
-        <small class="hint">Only this host and port will be contacted. External links are never followed.</small>
-      </div>
+        <div class="elapsed"><span id="run-elapsed">0:00</span><small>elapsed</small></div>
+      </header>
 
-      <div class="grid-2">
-        <fieldset>
-          <legend>Test account A <span class="muted">(primary session)</span></legend>
-          <label>Username <input name="user1_username" autocomplete="off"></label>
-          <label>Password <input name="user1_password" type="password" autocomplete="new-password"></label>
-        </fieldset>
-        <fieldset>
-          <legend>Test account B <span class="muted">(for access-control checks)</span></legend>
-          <label>Username <input name="user2_username" autocomplete="off"></label>
-          <label>Password <input name="user2_password" type="password" autocomplete="new-password"></label>
-        </fieldset>
-      </div>
-      <p class="hint">Credentials are used only in memory during the scan and are never saved in reports.
-        <button type="button" class="link-btn" id="fill-demo">Fill in the ShopLab test accounts</button></p>
-
-      <details class="advanced">
-        <summary>Advanced options</summary>
-        <div class="grid-3">
-          <label>Login page URL (optional) <input name="login_url" placeholder="auto-detect"></label>
-          <label>Max pages to crawl <input name="max_pages" type="number" min="1" max="500" value="{{ max_pages }}"></label>
-          <label>Delay between requests (s) <input name="delay" type="number" min="0" max="5" step="0.01" value="{{ delay }}"></label>
+      <div class="card">
+        <div class="progress-row">
+          <strong id="run-stage">Starting</strong>
+          <span id="run-pct" class="pct">0%</span>
         </div>
-        <div class="modules">
-          <span>Detection modules:</span>
-          <label><input type="checkbox" name="modules" value="sqli" checked> SQL injection</label>
-          <label><input type="checkbox" name="modules" value="xss" checked> XSS (reflected)</label>
-          <label><input type="checkbox" name="modules" value="csrf" checked> CSRF</label>
-          <label><input type="checkbox" name="modules" value="bac" checked> Broken access control</label>
-          <label><input type="checkbox" name="modules" value="misconfig" checked> Security misconfiguration</label>
+        <div class="progress"><div class="progress-bar" id="run-bar"></div></div>
+        <ol class="steps" id="steps">
+          <li data-step="validate"><span class="step-dot"></span>Validate</li>
+          <li data-step="auth"><span class="step-dot"></span>Authenticate</li>
+          <li data-step="crawl"><span class="step-dot"></span>Crawl</li>
+          <li data-step="detect"><span class="step-dot"></span>Detect</li>
+          <li data-step="report"><span class="step-dot"></span>Report</li>
+        </ol>
+      </div>
+
+      <div class="live-grid">
+        <div class="stat"><span>Requests</span><strong id="live-requests">0</strong></div>
+        <div class="stat"><span>Pages</span><strong id="live-pages">0</strong></div>
+        <div class="stat"><span>Inputs</span><strong id="live-params">0</strong></div>
+        <div class="stat"><span>Findings</span><strong id="live-findings">0</strong></div>
+      </div>
+
+      <div class="run-grid">
+        <div class="card">
+          <div class="card-head"><svg class="ic"><use href="#i-layers"/></svg><h2>Modules</h2></div>
+          <ul class="module-status" id="module-status"></ul>
         </div>
-      </details>
-
-      <label class="authz">
-        <input type="checkbox" id="authorized" name="authorized">
-        I confirm that I own this target or have explicit written permission to test it, and that I will use the results responsibly.
-      </label>
-
-      <div class="actions">
-        <button type="submit" id="start-btn" class="btn primary" disabled>Start vulnerability scan</button>
-        <span id="form-error" class="error" role="alert"></span>
+        <div class="card terminal-card">
+          <div class="card-head"><svg class="ic"><use href="#i-code"/></svg><h2>Activity</h2></div>
+          <ol class="terminal" id="terminal"></ol>
+        </div>
       </div>
-    </form>
-  </section>
+    </section>
 
-  <section class="panel hidden" id="progress-panel" aria-live="polite">
-    <h2>2 · Scan progress</h2>
-    <div class="progress"><div class="bar" id="progress-bar"></div></div>
-    <p><strong id="progress-stage">Starting…</strong> <span id="progress-pct">0%</span></p>
-    <p class="muted mono" id="progress-msg"></p>
-  </section>
+    <!-- ===================== RESULTS ===================== -->
+    <section class="view hidden" id="view-results">
+      <header class="page-head">
+        <div>
+          <span class="eyebrow" id="res-when"></span>
+          <h1 class="mono target-title" id="res-target"></h1>
+          <div class="chips" id="res-meta"></div>
+        </div>
+        <div class="head-actions">
+          <a class="btn btn-ghost" id="report-btn" target="_blank" rel="noopener"><svg class="ic"><use href="#i-file"/></svg> Report</a>
+          <a class="btn btn-ghost" id="json-btn"><svg class="ic"><use href="#i-download"/></svg> JSON</a>
+        </div>
+      </header>
 
-  <section class="panel hidden" id="results-panel">
-    <div class="panel-head">
-      <h2>3 · Results</h2>
-      <div class="actions">
-        <a class="btn" id="report-btn" target="_blank" rel="noopener">View full HTML report</a>
-        <a class="btn" id="json-btn">Download JSON</a>
+      <div class="overview">
+        <div class="card score-card" title="Score = 100 − 20 per High − 10 per Medium − 4 per Low finding">
+          <div class="ring" id="score-ring">
+            <svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52"/><circle class="ring-fg" id="score-arc" cx="60" cy="60" r="52"/></svg>
+            <div class="ring-label"><strong id="score-value">0</strong><span>/ 100</span></div>
+          </div>
+          <div>
+            <span class="muted small">Security score</span>
+            <div class="risk" id="risk-label"></div>
+          </div>
+        </div>
+
+        <div class="card sev-card">
+          <div class="donut-wrap">
+            <svg viewBox="0 0 42 42" class="donut" id="donut"></svg>
+            <div class="donut-label"><strong id="total-findings">0</strong><span>findings</span></div>
+          </div>
+          <ul class="legend" id="sev-legend"></ul>
+        </div>
+
+        <div class="card cat-card">
+          <h3>By category</h3>
+          <ul class="cat-bars" id="cat-bars"></ul>
+        </div>
       </div>
-    </div>
-    <p class="muted" id="result-meta"></p>
 
-    <div class="cards">
-      <div class="card"><span>Total</span><strong id="sum-total">0</strong></div>
-      <div class="card high"><span>High</span><strong id="sum-high">0</strong></div>
-      <div class="card medium"><span>Medium</span><strong id="sum-medium">0</strong></div>
-      <div class="card low"><span>Low</span><strong id="sum-low">0</strong></div>
-    </div>
-    <div id="category-bars" class="cat-bars"></div>
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="findings" role="tab">Findings <span class="count" id="tab-count-findings">0</span></button>
+        <button class="tab" data-tab="surface" role="tab">Attack surface</button>
+        <button class="tab" data-tab="evaluation" role="tab">Evaluation</button>
+      </nav>
 
-    <div class="table-tools">
-      <label>Filter by severity
-        <select id="severity-filter"><option value="">All</option><option>High</option><option>Medium</option><option>Low</option></select>
-      </label>
-    </div>
-    <div class="table-wrap">
-      <table class="results">
-        <thead><tr><th>ID</th><th>Severity</th><th>Category</th><th>Affected URL</th><th>Parameter</th><th>Evidence</th></tr></thead>
-        <tbody id="results-body"></tbody>
-      </table>
-    </div>
-    <p id="no-findings" class="ok hidden">No vulnerabilities were identified by the implemented checks.</p>
-    <details class="notes"><summary>Scan notes &amp; limitations</summary><ul id="notes-list"></ul></details>
-  </section>
-
-  <section class="panel hidden" id="eval-panel">
-    <h2>4 · Evaluate against the ground truth</h2>
-    <p class="hint">Compares this scan's findings with <code>evaluation/ground_truth.json</code>. For the patched testbed the expected
-      register is empty, so every finding counts as a false positive to be examined.</p>
-    <div class="row">
-      <label>This scan targeted the
-        <select id="eval-version"><option value="vulnerable">vulnerable testbed</option><option value="patched">patched testbed</option></select>
-      </label>
-      <button class="btn" id="eval-btn" type="button">Calculate metrics</button>
-    </div>
-    <div id="eval-output" class="hidden">
-      <div class="cards six">
-        <div class="card"><span>True positives</span><strong id="ev-tp"></strong></div>
-        <div class="card"><span>False positives</span><strong id="ev-fp"></strong></div>
-        <div class="card"><span>False negatives</span><strong id="ev-fn"></strong></div>
-        <div class="card"><span>Precision</span><strong id="ev-precision"></strong></div>
-        <div class="card"><span>Recall</span><strong id="ev-recall"></strong></div>
-        <div class="card"><span>F1 score</span><strong id="ev-f1"></strong></div>
+      <!-- Findings tab -->
+      <div class="tab-panel" id="tab-findings">
+        <div class="toolbar">
+          <div class="segmented" id="sev-filter">
+            <button class="active" data-sev="">All</button>
+            <button data-sev="High">High</button>
+            <button data-sev="Medium">Medium</button>
+            <button data-sev="Low">Low</button>
+          </div>
+          <select id="cat-filter" aria-label="Category"><option value="">All categories</option></select>
+          <div class="input-icon search">
+            <svg class="ic"><use href="#i-search"/></svg>
+            <input id="search" placeholder="Search URL, parameter, evidence" autocomplete="off">
+          </div>
+        </div>
+        <div class="findings" id="findings"></div>
+        <div class="empty hidden" id="empty-clean">
+          <svg class="empty-ic ok"><use href="#i-check-shield"/></svg>
+          <h3>No vulnerabilities detected</h3>
+          <p class="muted" id="empty-clean-text"></p>
+        </div>
+        <div class="empty hidden" id="empty-filter">
+          <h3>No findings match these filters</h3>
+        </div>
       </div>
-      <div class="table-wrap">
-        <table class="results">
-          <thead><tr><th>Category</th><th>Documented</th><th>Detected</th><th>Coverage</th><th>False positives</th></tr></thead>
-          <tbody id="coverage-body"></tbody>
-        </table>
+
+      <!-- Attack surface tab -->
+      <div class="tab-panel hidden" id="tab-surface">
+        <div class="live-grid">
+          <div class="stat"><span>Pages</span><strong id="sf-pages">0</strong></div>
+          <div class="stat"><span>Forms</span><strong id="sf-forms">0</strong></div>
+          <div class="stat"><span>Parameters</span><strong id="sf-params">0</strong></div>
+          <div class="stat"><span>Login required</span><strong id="sf-auth">0</strong></div>
+        </div>
+        <div class="surface-grid">
+          <div class="card">
+            <div class="card-head"><h2>Pages</h2></div>
+            <div class="table-wrap"><table class="table"><thead><tr><th>URL</th><th>Status</th><th>Auth</th></tr></thead><tbody id="sf-pages-body"></tbody></table></div>
+          </div>
+          <div class="stack">
+            <div class="card">
+              <div class="card-head"><h2>Forms</h2></div>
+              <div class="table-wrap"><table class="table"><thead><tr><th>Method</th><th>Action</th><th>Fields</th></tr></thead><tbody id="sf-forms-body"></tbody></table></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Parameters</h2></div>
+              <div class="table-wrap"><table class="table"><thead><tr><th>URL</th><th>Parameter</th><th>Source</th></tr></thead><tbody id="sf-params-body"></tbody></table></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Scan log</h2></div>
+              <ul class="notes" id="notes"></ul>
+            </div>
+          </div>
+        </div>
       </div>
-      <ul id="eval-details" class="muted"></ul>
-    </div>
-  </section>
-</main>
-<footer class="footer container">EduVulnScanner · final-year project · for education and authorised testing only</footer>
+
+      <!-- Evaluation tab -->
+      <div class="tab-panel hidden" id="tab-evaluation">
+        <div class="card eval-bar">
+          <div>
+            <h2>Ground-truth comparison</h2>
+            <p class="muted small">Compare these findings with the 11 documented testbed vulnerabilities.</p>
+          </div>
+          <div class="segmented" id="eval-version">
+            <button data-version="vulnerable" class="active">Vulnerable testbed</button>
+            <button data-version="patched">Patched testbed</button>
+          </div>
+          <button class="btn btn-primary" id="eval-btn" type="button"><svg class="ic"><use href="#i-chart"/></svg> Evaluate</button>
+        </div>
+        <div id="eval-output" class="hidden">
+          <div class="metrics">
+            <div class="metric m-tp"><span>True positives</span><strong id="ev-tp"></strong></div>
+            <div class="metric m-fp"><span>False positives</span><strong id="ev-fp"></strong></div>
+            <div class="metric m-fn"><span>False negatives</span><strong id="ev-fn"></strong></div>
+            <div class="metric"><span>Precision</span><strong id="ev-precision"></strong><div class="meter"><i id="ev-precision-bar"></i></div></div>
+            <div class="metric"><span>Recall</span><strong id="ev-recall"></strong><div class="meter"><i id="ev-recall-bar"></i></div></div>
+            <div class="metric"><span>F1 score</span><strong id="ev-f1"></strong><div class="meter"><i id="ev-f1-bar"></i></div></div>
+          </div>
+          <div class="surface-grid">
+            <div class="card">
+              <div class="card-head"><h2>Coverage by category</h2></div>
+              <ul class="coverage" id="coverage"></ul>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Matching</h2></div>
+              <div class="table-wrap"><table class="table"><thead><tr><th>Result</th><th>Ground truth</th><th>Finding</th><th>Location</th></tr></thead><tbody id="match-body"></tbody></table></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== FAILED ===================== -->
+    <section class="view hidden" id="view-failed">
+      <div class="empty">
+        <svg class="empty-ic bad"><use href="#i-alert"/></svg>
+        <h3>Scan failed</h3>
+        <p class="muted" id="failed-msg"></p>
+        <a class="btn btn-primary" href="#/new">New scan</a>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast hidden" id="toast" role="status"></div>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

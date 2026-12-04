@@ -56,12 +56,17 @@ class ScanEngine:
         self._progress_cb = progress or (lambda pct, stage, msg: None)
         self.percent = 0
         self.stage = "Queued"
+        # Live counters shown on the dashboard while the scan runs.
+        self.live = {"requests": 0, "pages": 0, "forms": 0, "parameters": 0, "findings": 0}
+        self._counter = None
 
     def _progress(self, pct=None, stage=None, msg=""):
         if pct is not None:
             self.percent = pct
         if stage:
             self.stage = stage
+        if self._counter is not None:
+            self.live["requests"] = self._counter.count
         self._progress_cb(self.percent, self.stage, msg)
 
     def run(self):
@@ -80,8 +85,8 @@ class ScanEngine:
 
         scope = Scope(cfg.target_url)
         log = ResponseLog()
-        sessions = SessionManager(scope, log, RateLimiter(cfg.request_delay),
-                                  RequestCounter(config.MAX_REQUESTS), cfg.timeout)
+        self._counter = RequestCounter(config.MAX_REQUESTS)
+        sessions = SessionManager(scope, log, RateLimiter(cfg.request_delay), self._counter, cfg.timeout)
         notes = []
 
         # --- Authentication -------------------------------------------------
@@ -96,12 +101,16 @@ class ScanEngine:
         crawls = {}
         primary = sessions.primary_client()
         self._progress(10, "Crawling website")
-        crawler = Crawler(primary, max_pages=cfg.max_pages, max_depth=cfg.max_depth,
-                          progress=lambda m: self._progress(msg=m))
+        def on_page(msg):  # called once per crawled page
+            self.live["pages"] += 1
+            self._progress(msg=msg)
+
+        crawler = Crawler(primary, max_pages=cfg.max_pages, max_depth=cfg.max_depth, progress=on_page)
         # (the crawler handles request-budget exhaustion and unreachable pages itself)
         crawl = crawler.crawl(cfg.target_url)
         crawler.classify_authentication(crawl, sessions.anonymous)
         crawls[primary.label] = crawl
+        self.live.update(pages=len(crawl.pages), forms=len(crawl.forms), parameters=len(crawl.injection_points))
         if not crawl.pages:
             notes.append("The crawler could not retrieve any page from the target.")
 
@@ -128,6 +137,7 @@ class ScanEngine:
             try:
                 found = module.run(ctx)
                 raw_findings.extend(found)
+                self.live["findings"] = len(raw_findings)
                 module_status[module.name] = {"status": "completed", "raw_findings": len(found)}
             except RequestBudgetExceeded as exc:
                 module_status[module.name] = {"status": "stopped", "error": str(exc)}

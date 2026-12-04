@@ -115,13 +115,26 @@ def process_findings(raw_findings, secrets=()):
     return findings
 
 
+# Security score: starts at 100 and loses points per finding by severity.
+SCORE_PENALTY = {"High": 20, "Medium": 10, "Low": 4}
+
+
+def security_score(by_severity):
+    penalty = sum(SCORE_PENALTY[s] * n for s, n in by_severity.items())
+    return max(0, 100 - penalty)
+
+
 def summarise(findings):
     sev = Counter(f.severity for f in findings)
     cat = Counter(f.category for f in findings)
+    by_severity = {s: sev.get(s, 0) for s in SEVERITIES}
+    highest = next((s for s in SEVERITIES if by_severity[s]), "None")
     return {
         "total": len(findings),
-        "by_severity": {s: sev.get(s, 0) for s in SEVERITIES},
+        "by_severity": by_severity,
         "by_category": {c: cat.get(c, 0) for c in CATEGORIES},
+        "score": security_score(by_severity),
+        "risk": highest,
     }
 
 
